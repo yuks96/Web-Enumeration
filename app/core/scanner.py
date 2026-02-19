@@ -107,7 +107,7 @@ class Scanner:
             if ip:
                 self.result.ip_addresses.add(ip)
                 
-            # Try reverse lookup
+        
             if ip:
                 hostname = DNSLookup.reverse_lookup(ip)
                 if hostname:
