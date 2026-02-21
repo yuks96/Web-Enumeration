@@ -2,7 +2,7 @@
 
 from typing import Set
 from urllib.parse import urljoin, urlparse
-from lxml import html as lxml_html
+import re
 
 
 class Crawler:
@@ -30,13 +30,22 @@ class Crawler:
         links = set()
         
         try:
-            tree = lxml_html.fromstring(html_content)
-            # Extract href attributes from all anchors
-            for element in tree.xpath('//a[@href]'):
-                href = element.get('href', '').strip()
-                if href and not href.startswith('#'):
-                    absolute_url = urljoin(base_url, href)
-                    links.add(absolute_url)
+            try:
+                from lxml import html as lxml_html  # type: ignore
+                tree = lxml_html.fromstring(html_content)
+                # Extract href attributes from all anchors
+                for element in tree.xpath('//a[@href]'):
+                    href = element.get('href', '').strip()
+                    if href and not href.startswith('#'):
+                        absolute_url = urljoin(base_url, href)
+                        links.add(absolute_url)
+            except Exception:
+                # Fallback to regex extraction if lxml is not available
+                for m in re.findall(r'href=["\']([^"\']+)["\']', html_content, flags=re.I):
+                    href = m.strip()
+                    if href and not href.startswith('#'):
+                        absolute_url = urljoin(base_url, href)
+                        links.add(absolute_url)
         except Exception as e:
             print(f"Error parsing HTML: {e}")
 

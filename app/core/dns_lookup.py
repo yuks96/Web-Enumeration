@@ -35,7 +35,7 @@ class DNSLookup:
         """
         try:
             result = socket.getaddrinfo(hostname, None, socket.AF_INET)
-            return list(set([addr[4][0] for addr in result]))
+            return list({str(addr[4][0]) for addr in result})
         except socket.gaierror:
             return []
 
