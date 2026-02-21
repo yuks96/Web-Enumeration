@@ -2,6 +2,12 @@
 
 import tkinter as tk
 from tkinter import ttk
+from typing import Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from app.ui.views.home_view import HomeView
+    from app.ui.views.progress_view import ProgressView
+    from app.ui.views.results_view import ResultsView
 
 
 class AppWindow:
@@ -72,6 +78,11 @@ class AppWindow:
         # Create main notebook for tabs
         self.notebook = ttk.Notebook(self.root)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=0, pady=0)
+
+        # Placeholder attributes for views (set by caller)
+        self.home_view: Optional["HomeView"] = None
+        self.progress_view: Optional["ProgressView"] = None
+        self.results_view: Optional["ResultsView"] = None
 
     def run(self):
         """Start the application."""

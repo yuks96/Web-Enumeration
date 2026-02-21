@@ -20,7 +20,7 @@ class DNSLookup:
         try:
             ip = socket.gethostbyname(hostname)
             return ip
-        except socket.gaierror:
+        except Exception:
             return None
 
     @staticmethod
@@ -52,7 +52,7 @@ class DNSLookup:
         try:
             hostname, _, _ = socket.gethostbyaddr(ip)
             return hostname
-        except socket.herror:
+        except Exception:
             return None
 
     @staticmethod

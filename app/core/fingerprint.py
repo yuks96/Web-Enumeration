@@ -44,10 +44,14 @@ class Fingerprinter:
                 header_value = headers[header_name]
                 for tech, indicators in patterns.items():
                     for indicator in indicators:
-                        if indicator in header_value or indicator == '.*':
+                        if indicator == '.*' or indicator.lower() in header_value.lower():
                             if header_name not in detected:
                                 detected[header_name] = set()
-                            detected[header_name].add(tech)
+                            # Prefer returning the matched indicator in lowercase
+                            if indicator == '.*':
+                                detected[header_name].add(tech.lower())
+                            else:
+                                detected[header_name].add(indicator.lower())
 
         return detected
 

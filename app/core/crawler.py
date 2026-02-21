@@ -1,7 +1,6 @@
 """Web crawler for discovering internal links."""
 
-import re
-from typing import Set, Optional
+from typing import Set
 from urllib.parse import urljoin, urlparse
 from lxml import html as lxml_html
 

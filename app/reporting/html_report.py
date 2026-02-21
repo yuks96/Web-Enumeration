@@ -86,9 +86,17 @@ class HTMLReporter:
 
         content = '\n'.join(sections)
         
-        return template.format(
+        # Escape template braces (CSS uses braces) then re-insert placeholders
+        safe = template.replace('{', '{{').replace('}', '}}')
+        for key in ('target', 'timestamp', 'duration', 'content'):
+            safe = safe.replace(f'{{{{{key}}}}}', f'{{{key}}}')
+
+        duration = getattr(scan_result, 'scan_duration', 0.0)
+
+        return safe.format(
             target=scan_result.target_url,
             timestamp=scan_result.timestamp.isoformat(),
+            duration=duration,
             content=content
         )
 

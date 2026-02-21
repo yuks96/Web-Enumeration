@@ -1,7 +1,6 @@
 """Main scanner orchestrator that coordinates all enumeration steps."""
 
 import time
-import threading
 from typing import Callable, Optional
 from datetime import datetime
 
@@ -26,13 +25,22 @@ class Scanner:
             target: ScanTarget object
             progress_callback: Optional callback for progress updates
         """
-        self.target = target
-        self.result = ScanResult(target_url=target.url)
+        # Accept either a ScanTarget or a plain URL string for convenience in tests
+        from app.models import ScanTarget as _ScanTarget
+
+        if isinstance(target, str):
+            self.target = _ScanTarget(url=target)
+        else:
+            self.target = target
+
+        self.result = ScanResult(target_url=self.target.url)
+        # Expose a convenience `target_url` attribute used by tests
+        self.target_url = self.target.url
         self.progress_callback = progress_callback
         self.http_client = HTTPClient()
         self.cancelled = False
 
-    def _progress(self, step: str, percentage: int = None):
+    def _progress(self, step: str, percentage: Optional[int] = None):
         """Report progress to callback.
         
         Args:
@@ -95,7 +103,7 @@ class Scanner:
         except Exception as e:
             self.result.add_error(f"Scan error: {str(e)}")
             self.result.status = ScanStatus.ERROR
-            self._progress(f"Error: {str(e)}", None)
+            self._progress(f"Error: {str(e)}", 0)
 
         self.result.scan_duration = time.time() - start_time
         return self.result
@@ -170,10 +178,11 @@ class Scanner:
                 
                 # Separate internal and external links
                 base_domain = URLValidator.extract_domain(self.target.url)
-                self.result.internal_links = Crawler.filter_internal_links(
-                    links, base_domain
-                )
-                self.result.external_links = links - self.result.internal_links
+                if base_domain:
+                    self.result.internal_links = Crawler.filter_internal_links(
+                        links, base_domain
+                    )
+                    self.result.external_links = links - self.result.internal_links
         except Exception as e:
             self.result.add_error(f"Crawling failed: {str(e)}")
 

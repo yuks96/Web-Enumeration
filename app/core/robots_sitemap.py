@@ -55,19 +55,23 @@ class RobotsSitemapParser:
             root = ET.fromstring(content)
             # Handle namespace
             namespace = {'ns': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-            
+
             # Try with namespace first
             for loc in root.findall('.//ns:loc', namespace):
                 if loc.text:
                     urls.add(loc.text)
-            
+
             # Try without namespace
             if not urls:
                 for loc in root.findall('.//loc'):
                     if loc.text:
                         urls.add(loc.text)
         except ET.ParseError:
-            pass
+            # Fallback: simple regex extraction for <loc> tags when XML parsing fails
+            import re
+
+            for m in re.findall(r'<loc>(.*?)</loc>', content, flags=re.S | re.I):
+                urls.add(m.strip())
 
         return urls
 
